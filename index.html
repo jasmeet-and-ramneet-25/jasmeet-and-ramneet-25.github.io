@@ -514,10 +514,11 @@ $('#play').addEventListener('click',()=>{if(opened)return;opened=true;const deck
 const reelData=[['··','14','07','21','03','18','09','26','11','05','22','16','30'],['···','MAR','AUG','JUN','OCT','FEB','MAY','SEP','JAN','NOV','JUL','APR','DEC'],['····','2019','2031','2023','2027','2020','2029','2022','2025','2021','2028','2024','2026']];
 reelData.forEach((d,i)=>$('#r'+i).innerHTML=d.map(v=>`<li>${v}</li>`).join(''));
 const spin=$('#spin'),spv=$('#spv');spin.dataset.noswipe='1';
-let ang=0,total=0,vel=0,drag=null,revealed=false;const NEED=560;
+let ang=0,total=0,vel=0,drag=null,revealed=false,revStart=null;const NEED=90,REVEAL_MS=2700; /* once spinning starts, the reels roll for 2.7s before landing on the date */
 function setReels(p){const e=1-Math.pow(1-Math.min(1,p),3);[0,1,2].forEach(i=>{const n=reelData[i].length-1;$('#r'+i).style.transform=`translateY(${-Math.min(1,e)*n*60}px)`})}
 function step(){if(!drag&&Math.abs(vel)>.05){ang+=vel;total+=Math.abs(vel);vel*=.965}else if(!drag)vel=0;
-  spv.style.transform=`rotate(${ang}deg)`;if(!revealed){setReels(total/NEED);if(total>=NEED)revealDate()}requestAnimationFrame(step)}
+  spv.style.transform=`rotate(${ang}deg)`;if(!revealed){if(revStart===null&&total>=NEED){revStart=performance.now()}
+    if(revStart!==null){const p=(performance.now()-revStart)/REVEAL_MS;if(!drag&&Math.abs(vel)<7)vel=vel<0?-7:7;setReels(p);if(p>=1)revealDate()}}requestAnimationFrame(step)}
 requestAnimationFrame(step);
 const angAt=e=>{const r=spin.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
 spin.addEventListener('pointerdown',e=>{if(!revealed)clearTimeout(autoT);drag={a:angAt(e)};vel=0;spin.setPointerCapture(e.pointerId)});
@@ -529,7 +530,7 @@ function revealDate(){revealed=true;setReels(1);spin.classList.add('done');$('#r
   $('#spinbtn').style.display='none';$('#cd').hidden=false;requestAnimationFrame(()=>$('#cd').classList.add('in'));
   const r=$('#reels').getBoundingClientRect();glitter(r.left+r.width/2,r.top,90,r.width);shower(16);
   if(slides[cur].id==='date'){clearTimeout(autoT);autoT=setTimeout(()=>go(1),BEAT*10)}}
-function resetDate(){revealed=false;total=0;vel=0;setReels(0);spin.classList.remove('done');$('#reels').classList.remove('lit');$('#wday').classList.remove('in');
+function resetDate(){revealed=false;total=0;vel=0;revStart=null;setReels(0);spin.classList.remove('done');$('#reels').classList.remove('lit');$('#wday').classList.remove('in');
   $('#dq').textContent='Our special day is hidden in this record';$('#spinbtn').style.display='';$('#cd').classList.remove('in');$('#cd').hidden=true}
 
 /* ---------- countdown ---------- */
