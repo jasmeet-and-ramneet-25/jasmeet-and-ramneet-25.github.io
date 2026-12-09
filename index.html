@@ -428,11 +428,11 @@ const $=s=>document.querySelector(s);
 const reduce=false; // the invitation always plays its animations
 const reel=[
   {img:'ladakh',q:'Har safar mein tera saath, har manzil ghar jaisi.',e:'Every journey with you feels like home',fx:'zoom'},
-  {img:'evening',q:'Pachchees saal, ek hi kahaani — tum aur main.',e:'Twenty-five years, one story',fx:'iris'},
+  {img:'hills',q:'Pachchees saal, ek hi kahaani — tum aur main.',e:'Twenty-five years, one story',fx:'iris'},
   {img:'dance',q:'Waqt badla, mausam badle, yeh pyaar wahi raha.',e:'Seasons changed, this love did not',fx:'slide'},
   {img:'kite',q:'Tere saath har din ek tyohaar.',e:'Every day with you is a festival',fx:'tilt'},
   {img:'night',q:'Aaj bhi pehli mulaqaat jaisa ehsaas.',e:'Still feels like the first meeting',fx:'wipe'},
-  {img:'festive',q:'Dil se dil tak — pachchees saal ka safar.',e:'From heart to heart, a 25-year journey',fx:'blur'}
+  {img:'ride',q:'Dil se dil tak — pachchees saal ka safar.',e:'From heart to heart, a 25-year journey',fx:'blur'}
 ];
 
 /* decorations: floaters + fairy lights */
@@ -475,10 +475,10 @@ function paint(){slides.forEach((s,i)=>s.classList.toggle('cur',i===cur));
   const id=slides[cur].id;rain=id==='invite'?.45:(id==='close'?.6:0);if(id==='story')reelStart();else reelStop();scheduleAuto();if(audio){if(id==='close')scheduleFade();else if(fadeT||fadeStop||fadedOut){const wasOut=fadedOut;fadedOut=false;cancelFade();if(wasOut&&audio.paused){audio.play().then(()=>mini.classList.add('on')).catch(()=>{})}}}}
 /* auto-advance: each page waits long enough to read its text, plus a 2-3s buffer */
 /* song is 86 BPM (beat = 697ms). Default path: hero->invite at 11.7s, invite->story at 23.8s (section changes), story photos every 6 beats, date page lands ~49.6s, close lands ~77s */
-const BEAT=697;const AUTO={hero:8600,invite:12100,ticket:BEAT*16};let autoT=null;
+const BEAT=697;const AUTO={hero:BEAT*7,invite:BEAT*10,ticket:BEAT*8};let autoT=null;
 function scheduleAuto(){clearTimeout(autoT);if(!started||document.hidden)return;const id=slides[cur].id;
   if(AUTO[id])autoT=setTimeout(()=>go(1),AUTO[id]);
-  else if(id==='date')autoT=revealed?setTimeout(()=>go(1),BEAT*10):setTimeout(()=>{if(!revealed&&!drag&&slides[cur].id==='date')fling()},BEAT*12)}
+  else if(id==='date')autoT=revealed?setTimeout(()=>go(1),BEAT*5):setTimeout(()=>{if(!revealed&&!drag&&slides[cur].id==='date')fling()},BEAT*4)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(autoT);clearTimeout(rt);if(audio&&!audio.paused){audio.pause();audio._hid=1}}else if(started){if(audio&&audio._hid){audio._hid=0;audio.play().catch(()=>{})}if(slides[cur].id==='story')showShot(ri<0?0:ri);scheduleAuto()}});
 function jump(n){if(!started||busy||n<0||n>=slides.length||n===cur)return;busy=true;const prev=slides[cur],nx=slides[n],f=n>cur;
   if(!reduce){prev.classList.add('anim',f?'outF':'outB');nx.classList.add('anim',f?'inF':'inB')}
@@ -529,7 +529,7 @@ const fling=()=>{vel=30};$('#spinbtn').onclick=fling;spin.addEventListener('keyd
 function revealDate(){revealed=true;setReels(1);spin.classList.add('done');$('#reels').classList.add('lit');$('#wday').classList.add('in');$('#dq').textContent='Wednesday, 30 December 2026';
   $('#spinbtn').style.display='none';$('#cd').hidden=false;requestAnimationFrame(()=>$('#cd').classList.add('in'));
   const r=$('#reels').getBoundingClientRect();glitter(r.left+r.width/2,r.top,90,r.width);shower(16);
-  if(slides[cur].id==='date'){clearTimeout(autoT);autoT=setTimeout(()=>go(1),BEAT*10)}}
+  if(slides[cur].id==='date'){clearTimeout(autoT);autoT=setTimeout(()=>go(1),BEAT*5)}}
 function resetDate(){revealed=false;total=0;vel=0;revStart=null;setReels(0);spin.classList.remove('done');$('#reels').classList.remove('lit');$('#wday').classList.remove('in');
   $('#dq').textContent='Our special day is hidden in this record';$('#spinbtn').style.display='';$('#cd').classList.remove('in');$('#cd').hidden=true}
 
@@ -544,7 +544,7 @@ while(bx<200){const w=1+Math.floor(rnd()*3.5);bars+=`<rect x="${bx}" y="0" width
 $('#bar').innerHTML=bars;
 
 /* ---------- story reel ---------- */
-const DUR=697*6;const shots=$('#shots'),rb=$('#rbars');
+const DUR=697*4;const shots=$('#shots'),rb=$('#rbars');
 shots.innerHTML=reel.map(r=>`<div class="shot"><img class="bg" src="images/${r.img}.jpg" alt="" aria-hidden="true"><img class="fg" src="images/${r.img}.jpg" alt=""></div>`).join('');
 rb.innerHTML=reel.map(()=>'<span><i></i></span>').join('');rb.style.setProperty('--dur',DUR+'ms');
 const shotEls=[...shots.children],barEls=[...rb.children];let ri=-1,rt=null,rbgFlip=0;
