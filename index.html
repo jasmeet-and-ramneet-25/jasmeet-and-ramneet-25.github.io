@@ -464,7 +464,7 @@ const dots=$('#dots');dots.innerHTML=slides.map((s,i)=>`<button aria-label="Page
 slides.forEach((s,i)=>{if(i<slides.length-1){const b=document.createElement('button');b.className='next';b.setAttribute('aria-label','Next page');b.innerHTML=(i===0?'Scroll to explore':'Swipe up')+'<svg width="11" height="7" viewBox="0 0 16 10"><path d="M1 1l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';b.onclick=()=>go(1);s.append(b)}});
 function paint(){slides.forEach((s,i)=>s.classList.toggle('cur',i===cur));
   [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
-  const id=slides[cur].id;rain=id==='invite'?.45:(id==='close'?.6:0);if(id==='story')reelStart();else reelStop();scheduleAuto()}
+  const id=slides[cur].id;rain=id==='invite'?.45:(id==='close'?.6:0);if(id==='story')reelStart();else reelStop();scheduleAuto();if(audio){if(id==='close')scheduleFade();else if(fadeT||fadeStop||fadedOut){const wasOut=fadedOut;fadedOut=false;cancelFade();if(wasOut&&audio.paused){audio.play().then(()=>mini.classList.add('on')).catch(()=>{})}}}}
 /* auto-advance: each page waits long enough to read its text, plus a 2-3s buffer */
 /* song is 86 BPM (beat = 697ms). Default path: hero->invite at 11.7s, invite->story at 23.8s (section changes), story photos every 6 beats, date page lands ~49.6s, close lands ~77s */
 const BEAT=697;const AUTO={hero:8600,invite:12100,ticket:BEAT*16};let autoT=null;
@@ -487,12 +487,17 @@ addEventListener('touchend',e=>{if(!ts)return;const dx=e.changedTouches[0].clien
 addEventListener('keydown',e=>{if(['ArrowDown','PageDown',' '].includes(e.key)&&!e.target.closest('button,input,[role=button]')){e.preventDefault();go(1)}if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(-1)}});
 
 /* ---------- opener ---------- */
-const audio=SONG?Object.assign(new Audio(SONG),{loop:true,volume:.65}):null;const mini=$('#mini');
-if(audio)mini.onclick=()=>{if(audio.paused){audio.play().catch(()=>{});mini.classList.add('on')}else{audio.pause();mini.classList.remove('on')}};
+const audio=SONG?Object.assign(new Audio(SONG),{loop:true,volume:.65,preload:'auto'}):null;const mini=$('#mini');
+let actx=null,gain=null,fadeT=null,fadeStop=null,fadedOut=false;
+function audioGraph(){if(!audio||actx)return;try{const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();const src=actx.createMediaElementSource(audio);gain=actx.createGain();gain.gain.value=.65;src.connect(gain).connect(actx.destination);audio.volume=1}catch(e){actx=null;gain=null}}
+function setVol(v,secs){if(gain&&actx){const t=actx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(v,t+(secs||0))}else if(audio){audio.volume=v}}
+function cancelFade(){clearTimeout(fadeT);clearTimeout(fadeStop);fadeT=fadeStop=null;if(audio)setVol(.65,.3)}
+function scheduleFade(){cancelFade();if(!audio)return;fadeT=setTimeout(()=>{setVol(0,3);fadeStop=setTimeout(()=>{audio.pause();mini.classList.remove('on');fadedOut=true;fadeStop=null},3100);fadeT=null},8000)}
+if(audio)mini.onclick=()=>{if(audio.paused){cancelFade();if(actx)actx.resume();audio.play().catch(()=>{});mini.classList.add('on')}else{audio.pause();mini.classList.remove('on')}};
 let opened=false;
 $('#play').addEventListener('click',()=>{if(opened)return;opened=true;const deck=$('#deck'),op=$('#open');deck.classList.add('playing');
   setTimeout(()=>deck.classList.add('spinning'),reduce?0:900);
-  if(audio)audio.play().then(()=>mini.classList.add('on')).catch(()=>{});
+  if(audio){audioGraph();if(actx)actx.resume();audio.play().then(()=>mini.classList.add('on')).catch(()=>{})}
   setTimeout(()=>{op.classList.add('zoom');const r=deck.getBoundingClientRect();glitter(r.left+r.width/2,r.top+r.height/2,90,r.width)},reduce?100:2600);
   setTimeout(()=>{op.classList.add('gone');started=true;shower(30);paint();if(audio)mini.style.display='block'},reduce?200:3100);
   setTimeout(()=>op.remove(),reduce?400:4600)});
@@ -546,7 +551,7 @@ function showShot(i){const prev=shotEls[ri];ri=(i+reel.length)%reel.length;const
 function reelStart(){clearTimeout(rt);ri=-1;shotEls.forEach(e=>e.className='shot');setTimeout(()=>{if(slides[cur].id==='story')showShot(0)},700)}
 function reelStop(){clearTimeout(rt)}
 $('#rnext').onclick=()=>showShot(ri+1);
-$('#again').onclick=()=>{resetDate();if(audio){audio.currentTime=0;audio.play().then(()=>mini.classList.add('on')).catch(()=>{})}jump(0)};$('#rprev').onclick=()=>showShot(ri-1);
+$('#again').onclick=()=>{resetDate();if(audio){fadedOut=false;cancelFade();if(actx)actx.resume();audio.currentTime=0;audio.play().then(()=>mini.classList.add('on')).catch(()=>{})}jump(0)};$('#rprev').onclick=()=>showShot(ri-1);
 }
 </script>
 </body>
