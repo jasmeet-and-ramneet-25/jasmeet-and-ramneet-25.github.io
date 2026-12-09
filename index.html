@@ -237,6 +237,11 @@ h2{font:italic 500 clamp(27px,7.6vw,36px)/1.15 "Bodoni Moda",serif;margin:6px 0 
 @media(max-height:720px){.slide{padding-top:calc(env(safe-area-inset-top) + 44px)}#hero,#close{padding-top:calc(env(safe-area-inset-top) + 66px)}#close .frame{width:min(70vw,38svh,320px)}.spinrec{width:min(50vw,25svh,220px)}.bq{width:min(24vw,16svh,130px)}.bq.sm{width:min(20vw,13svh,110px)}}
 .fit{display:block;width:100%;white-space:nowrap;padding-inline:.12em;text-align:center}
 @media(min-width:900px) and (min-height:780px){.col{zoom:1.22}#close{padding-top:100px;padding-bottom:40px}#close .frame{width:min(34vw,36svh,360px)}}
+.lab.mono{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#f6e7c8,#d9b77a 70%,#c49a5c);color:#5a1629}
+.lab.mono svg{width:64%;height:auto;overflow:visible}
+.lab.mono::after{content:"";position:absolute;inset:7%;border-radius:50%;border:1px solid rgba(90,22,41,.35);pointer-events:none}
+#mini .mm{position:absolute;inset:26%;border-radius:50%;background:radial-gradient(circle,#f3dfb8,#d2ad6f);display:flex;align-items:center;justify-content:center;color:#5a1629}
+#mini .mm svg{width:72%;height:auto}
 </style>
 </head>
 <body>
@@ -244,6 +249,9 @@ h2{font:italic 500 clamp(27px,7.6vw,36px)/1.15 "Bodoni Moda",serif;margin:6px 0 
 <canvas id="fx"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
+  <symbol id="jr" viewBox="0 0 160 110"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M8 18 H108" stroke-width="7"/><path d="M106 18 C134 18 140 54 110 58 C96 60 80 58 66 55" stroke-width="5.5"/>
+   <path d="M62 18 V72 C62 92 48 100 32 96 C18 92 12 82 14 72" stroke-width="7"/><path d="M70 56 C84 68 96 88 116 96 C132 102 146 96 148 82" stroke-width="5.5"/></g></symbol>
   <symbol id="bloom" viewBox="-50 -50 100 100">
    <g fill="currentColor"><ellipse rx="17" ry="30" cy="-20"/><ellipse rx="17" ry="30" cy="-20" transform="rotate(72)"/><ellipse rx="17" ry="30" cy="-20" transform="rotate(144)"/><ellipse rx="17" ry="30" cy="-20" transform="rotate(216)"/><ellipse rx="17" ry="30" cy="-20" transform="rotate(288)"/></g>
    <g fill="#fff" fill-opacity=".35"><ellipse rx="11" ry="19" cy="-12" transform="rotate(36)"/><ellipse rx="11" ry="19" cy="-12" transform="rotate(108)"/><ellipse rx="11" ry="19" cy="-12" transform="rotate(180)"/><ellipse rx="11" ry="19" cy="-12" transform="rotate(252)"/><ellipse rx="11" ry="19" cy="-12" transform="rotate(324)"/></g>
@@ -277,8 +285,7 @@ h2{font:italic 500 clamp(27px,7.6vw,36px)/1.15 "Bodoni Moda",serif;margin:6px 0 
       <div class="vinyl"></div>
       <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="cp" d="M50,50 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs>
         <text><textPath href="#cp" textLength="252" lengthAdjust="spacing">JASMEET &amp; RAMNEET · SILVER JUBILEE · 30.12.26 ·</textPath></text></svg>
-      <div class="lab"><img src="images/label.jpg" alt="Jasmeet and Ramneet"></div>
-      <span class="dot"></span>
+      <div class="lab mono" role="img" aria-label="JR monogram"><svg viewBox="0 0 160 110" aria-hidden="true"><use href="#jr"/></svg></div>
     </div>
     <svg class="arm" viewBox="0 0 100 260" aria-hidden="true">
       <circle cx="72" cy="28" r="20" fill="#3a0f1d" stroke="#d8b27a" stroke-width="2"/><circle cx="72" cy="28" r="9" fill="#d8b27a"/>
@@ -290,7 +297,7 @@ h2{font:italic 500 clamp(27px,7.6vw,36px)/1.15 "Bodoni Moda",serif;margin:6px 0 
   <button id="play" class="pill solid" aria-label="Play the record and open the invitation"><svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><path d="M0 0l14 8-14 8z"/></svg>Tap to play</button>
 </div>
 
-<button id="mini" aria-label="Play or pause music"><img src="images/label.jpg" alt=""></button>
+<button id="mini" aria-label="Play or pause music"><span class="mm"><svg viewBox="0 0 160 110" aria-hidden="true"><use href="#jr"/></svg></span></button>
 <nav id="dots" aria-label="Pages"></nav>
 
 <section class="slide" id="hero">
@@ -355,7 +362,7 @@ h2{font:italic 500 clamp(27px,7.6vw,36px)/1.15 "Bodoni Moda",serif;margin:6px 0 
     <div class="label rv">Save the date</div>
     <h2 class="rv d1" id="dq">Our special day is hidden in this record</h2>
     <div class="spinrec rv d2" id="spin" role="button" tabindex="0" aria-label="Spin the record to reveal the date">
-      <span class="hint"></span><div class="vinyl" id="spv"></div><div class="lab">J&amp;R</div>
+      <span class="hint"></span><div class="vinyl" id="spv"></div><div class="lab mono" role="img" aria-label="JR monogram"><svg viewBox="0 0 160 110" aria-hidden="true"><use href="#jr"/></svg></div>
     </div>
     <div class="reels rv d3" id="reels" aria-live="polite">
       <div class="reel"><ul id="r0"></ul></div><div class="reel"><ul id="r1"></ul></div><div class="reel"><ul id="r2"></ul></div>
