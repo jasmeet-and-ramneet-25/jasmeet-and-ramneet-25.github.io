@@ -469,7 +469,7 @@ if(!reduce)requestAnimationFrame(loop);
 /* ---------- pager ---------- */
 const slides=[...document.querySelectorAll('.slide')];let cur=0,busy=false,started=false;
 const dots=$('#dots');dots.innerHTML=slides.map((s,i)=>`<button aria-label="Page ${i+1}"></button>`).join('');
-slides.forEach((s,i)=>{if(i<slides.length-1){const b=document.createElement('button');b.className='next';b.setAttribute('aria-label','Next page');b.innerHTML=(i===0?'Scroll to explore':'Swipe up')+'<svg width="11" height="7" viewBox="0 0 16 10"><path d="M1 1l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';b.onclick=()=>go(1);s.append(b)}});
+/* no on-screen 'swipe up' prompt: swiping, scrolling and the arrow keys still change pages */
 function paint(){slides.forEach((s,i)=>s.classList.toggle('cur',i===cur));
   [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
   const id=slides[cur].id;rain=id==='invite'?.45:(id==='close'?.6:0);if(id==='story')reelStart();else reelStop();scheduleAuto();if(audio){if(id==='close')scheduleFade();else if(fadeT||fadeStop||fadedOut){const wasOut=fadedOut;fadedOut=false;cancelFade();if(wasOut&&audio.paused){audio.play().then(()=>mini.classList.add('on')).catch(()=>{})}}}}
