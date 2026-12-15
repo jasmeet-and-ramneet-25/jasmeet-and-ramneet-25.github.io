@@ -338,6 +338,33 @@ body{background:#3e0918}
 .bq svg{stroke-width:1.6}
 @media(max-height:760px){.bq{width:min(24vw,15svh,140px)}.bq.sm{width:min(22vw,12svh,110px)}}
 #mini{bottom:calc(env(safe-area-inset-bottom) + 18px);left:18px}
+
+/* bigger, easier-to-read invitation and ticket */
+.card{width:min(92vw,410px);padding:30px 20px 28px}
+#invite .label{font-size:13px;letter-spacing:.2em}
+#invite h2{font-size:clamp(33px,9.4vw,44px)}
+#invite .lead{font-size:clamp(21px,6vw,26px);line-height:1.4;margin-top:12px}
+#invite .nm{font-size:clamp(40px,11.4vw,58px);margin-top:8px}
+#invite p.body{font-size:clamp(16.5px,4.5vw,18.5px);line-height:1.55;max-width:340px;margin:6px auto 0;color:#f6dcc0}
+#invite .lotus{width:132px;height:44px}
+.tix{width:min(91vw,380px)}
+.tband{font-size:12px;padding:11px 18px}
+.tbody{padding:14px 20px 0}
+.tbody .who{font-size:clamp(34px,9.8vw,42px)}
+.tbody .what{font-size:clamp(22px,6.2vw,25px)}
+.tgrid{gap:12px 14px;margin-top:14px}
+.tgrid small{font-size:11px}
+.tgrid b{font-size:clamp(17px,4.8vw,19px)}
+.tstub div{font-size:11px}
+#ticket h2{font-size:clamp(30px,8.4vw,40px)}
+#ticket .label{font-size:13px}
+@media(max-height:700px){#invite h2{font-size:clamp(29px,8.4vw,36px)}#invite .lead{font-size:clamp(19px,5.4vw,22px);margin-top:8px}#invite .nm{font-size:clamp(34px,10vw,46px)}#invite p.body{font-size:15.5px;line-height:1.45}.card{padding:22px 18px 20px}#invite .lotus{width:110px;height:36px;margin-bottom:2px}
+ .tbody .who{font-size:clamp(30px,8.8vw,36px)}.tbody .what{font-size:20px}.tgrid{gap:8px 12px;margin-top:10px}.tgrid b{font-size:16px}#ticket h2{font-size:clamp(27px,7.6vw,32px)}}
+
+.tbody .who{font-size:clamp(29px,8.6vw,37px);white-space:nowrap}
+.tgrid{grid-template-columns:auto 1fr;column-gap:18px}
+.tgrid b{font-size:clamp(15.5px,4.45vw,19px);white-space:nowrap}
+@media(max-height:700px){.tbody .who{font-size:clamp(28px,8.4vw,34px)}.tgrid b{font-size:clamp(15px,4.3vw,16.5px)}}
 </style>
 </head>
 <body>
@@ -429,7 +456,7 @@ body{background:#3e0918}
       <div class="label">Together with our family</div>
       <h2>we joyfully invite you</h2>
       <div class="orn"><i>♥</i></div>
-      <p class="lead">to celebrate the 25th wedding anniversary of our beloved parents</p>
+      <p class="lead">to celebrate the 25th wedding anniversary of our parents</p>
       <p class="script nm fit">Jasmeet &amp; Ramneet</p>
       <p class="body">Twenty-five years of laughter, adventures and love. Come be a part of the night we celebrate them.</p>
     </div>
@@ -585,10 +612,10 @@ function paint(){slides.forEach((s,i)=>s.classList.toggle('cur',i===cur));
   const id=slides[cur].id;rain=id==='invite'?.45:(id==='close'?.6:0);if(id==='story')reelStart();else reelStop();scheduleAuto();if(audio){if(id==='close')scheduleFade();else if(fadeT||fadeStop||fadedOut){const wasOut=fadedOut;fadedOut=false;cancelFade();if(wasOut&&audio.paused){audio.play().then(()=>mini.classList.add('on')).catch(()=>{})}}}}
 /* auto-advance: each page waits long enough to read its text, plus a 2-3s buffer */
 /* song is 86 BPM (beat = 697ms). Default path: hero->invite at 11.7s, invite->story at 23.8s (section changes), story photos every 6 beats, date page lands ~49.6s, close lands ~77s */
-const BEAT=697;const AUTO={hero:BEAT*5,invite:BEAT*10,ticket:BEAT*7};let autoT=null;
+const BEAT=697;const AUTO={hero:BEAT*5,invite:BEAT*16,ticket:BEAT*11};let autoT=null;
 function scheduleAuto(){clearTimeout(autoT);if(!started||document.hidden)return;const id=slides[cur].id;
   if(AUTO[id])autoT=setTimeout(()=>go(1),AUTO[id]);
-  else if(id==='date')autoT=revealed?setTimeout(()=>go(1),BEAT*4):setTimeout(()=>{if(!revealed&&!drag&&slides[cur].id==='date')fling()},BEAT*3)}
+  else if(id==='date')autoT=revealed?setTimeout(()=>go(1),BEAT*8):setTimeout(()=>{if(!revealed&&!drag&&slides[cur].id==='date')fling()},BEAT*3)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(autoT);clearTimeout(rt);if(audio&&!audio.paused){audio.pause();audio._hid=1}}else if(started){if(audio&&audio._hid){audio._hid=0;audio.play().catch(()=>{})}if(slides[cur].id==='story')showShot(ri<0?0:ri);scheduleAuto()}});
 function jump(n){if(!started||busy||n<0||n>=slides.length||n===cur)return;busy=true;const prev=slides[cur],nx=slides[n],f=n>cur;
   if(!reduce){prev.classList.add('anim',f?'outF':'outB');nx.classList.add('anim',f?'inF':'inB')}
@@ -610,7 +637,8 @@ let actx=null,gain=null,fadeT=null,fadeStop=null,fadedOut=false;
 function audioGraph(){if(!audio||actx)return;try{const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();const src=actx.createMediaElementSource(audio);gain=actx.createGain();gain.gain.value=.65;src.connect(gain).connect(actx.destination);audio.volume=1}catch(e){actx=null;gain=null}}
 function setVol(v,secs){if(gain&&actx){const t=actx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(v,t+(secs||0))}else if(audio){audio.volume=v}}
 function cancelFade(){clearTimeout(fadeT);clearTimeout(fadeStop);fadeT=fadeStop=null;if(audio)setVol(.65,.3)}
-function scheduleFade(){cancelFade();if(!audio)return;fadeT=setTimeout(()=>{setVol(0,3);fadeStop=setTimeout(()=>{audio.pause();mini.classList.remove('on');fadedOut=true;fadeStop=null},3100);fadeT=null},8000)}
+function softFade(secs){if(gain&&actx){const t=actx.currentTime,v0=gain.gain.value||1,N=64,c=new Float32Array(N);for(let i=0;i<N;i++){const x=i/(N-1);c[i]=v0*Math.pow(Math.cos(x*Math.PI/2),2)}gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(v0,t);gain.gain.setValueCurveAtTime(c,t+.01,secs)}else setVol(0,secs)}
+function scheduleFade(){cancelFade();if(!audio)return;fadeT=setTimeout(()=>{softFade(6);fadeStop=setTimeout(()=>{audio.pause();mini.classList.remove('on');fadedOut=true;fadeStop=null},6150);fadeT=null},7000)}
 if(audio)mini.onclick=()=>{if(audio.paused){cancelFade();if(actx)actx.resume();audio.play().catch(()=>{});mini.classList.add('on')}else{audio.pause();mini.classList.remove('on')}};
 let opened=false;
 $('#play').addEventListener('click',()=>{if(opened)return;opened=true;const deck=$('#deck'),op=$('#open');deck.classList.add('playing');
@@ -639,7 +667,7 @@ const fling=()=>{vel=30};$('#spinbtn').onclick=fling;spin.addEventListener('keyd
 function revealDate(){revealed=true;setReels(1);spin.classList.add('done');$('#reels').classList.add('lit');$('#wday').classList.add('in');$('#dq').textContent='Wednesday, 30 December 2026';
   $('#spinbtn').style.display='none';$('#cd').hidden=false;requestAnimationFrame(()=>$('#cd').classList.add('in'));
   const r=$('#reels').getBoundingClientRect();glitter(r.left+r.width/2,r.top,90,r.width);shower(16);
-  if(slides[cur].id==='date'){clearTimeout(autoT);autoT=setTimeout(()=>go(1),BEAT*4)}}
+  if(slides[cur].id==='date'){clearTimeout(autoT);autoT=setTimeout(()=>go(1),BEAT*8)}}
 function resetDate(){revealed=false;total=0;vel=0;revStart=null;setReels(0);spin.classList.remove('done');$('#reels').classList.remove('lit');$('#wday').classList.remove('in');
   $('#dq').textContent='Our special day is hidden in this record';$('#spinbtn').style.display='';$('#cd').classList.remove('in');$('#cd').hidden=true}
 
